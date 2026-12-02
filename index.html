@@ -111,10 +111,10 @@ pre span{display:block;padding:0 14px;min-width:max-content}
       <div class="authors"><span class="who"><span class="dot a-jeff"></span>Jeff Cook</span><span class="who"><span class="dot a-crem"></span>cremarch</span><span class="who"><span class="dot a-caoer"></span>adapted from caoer</span><span class="who"><span class="dot a-me"></span>Liquidmasl</span></div>
     </div>
     <div class="figs">
-      <div><b>17</b><span>commits</span></div>
+      <div><b>18</b><span>commits</span></div>
       <div><b>832</b><span>lines of code</span></div>
-      <div><b>697</b><span>lines of tests</span></div>
-      <div><b>433 ✓</b><span>workspace tests, 0 failed</span></div>
+      <div><b>711</b><span>lines of tests</span></div>
+      <div><b>434 ✓</b><span>workspace tests, 0 failed</span></div>
     </div>
   </div>
   <div class="fig" id="metro" aria-label="Pipeline from escape parser to renderer"><svg id="msvg" role="img"></svg></div>
@@ -138,7 +138,7 @@ pre span{display:block;padding:0 14px;min-width:max-content}
   </div>
   <div>
     <h2 style="margin-top:24px">The commits</h2>
-    <ul class="legend"><li><span class="chip a-jeff">1</span><div><code>2a0f0876d</code> Unicode placeholders, the feature (#7924)</div></li><li><span class="chip a-crem">2</span><div><code>6e24a89b3</code> Spec-compliant placement id lookup</div></li><li><span class="chip a-me">3</span><div><code>96616e761</code> Retransmitted images refresh their cells</div></li><li><span class="chip a-me">4</span><div><code>ae709c1de</code> Placeholder rows tracked into scrollback</div></li><li><span class="chip a-me">5</span><div><code>5ff02f544</code> Rows resolve on the screen they were placed on</div></li><li><span class="chip a-caoer">6</span><div><code>6dcb48dce</code> Early placeholders, replaced placements</div></li><li><span class="chip a-me">7</span><div><code>81ea375e6</code> Aspect-preserving fit at render time</div></li><li><span class="chip a-me">8</span><div><code>c53ff45c1</code> Image rows survive a resize</div></li><li><span class="chip a-me">9</span><div><code>6268aa2b4</code> Decode placeholders like kitty</div></li><li><span class="chip a-me">10</span><div><code>bb0cb6c8f</code> A placement id means exactly that placement</div></li><li><span class="chip a-me">11</span><div><code>cfa132de5</code> U= read as a number</div></li><li><span class="chip a-me">12</span><div><code>23bf74247</code> Tiles outside the grid are kept</div></li><li><span class="chip a-me">13</span><div><code>20af8afdf</code> Retransmit only touches placeholder tiles</div></li><li><span class="chip a-me">14</span><div><code>b9547a420</code> Changelog entries</div></li><li><span class="chip a-me">15</span><div><code>a35cd648c</code> Delete detaches every tile that resolved to it</div></li><li><span class="chip a-me">16</span><div><code>77774acff</code> Puts replace only their own kind or their own id</div></li><li><span class="chip a-me">17</span><div><code>4ebaa14ab</code> Recut only placeholder tiles, in z order</div></li></ul>
+    <ul class="legend"><li><span class="chip a-jeff">1</span><div><code>2a0f0876d</code> Unicode placeholders, the feature (#7924)</div></li><li><span class="chip a-crem">2</span><div><code>6e24a89b3</code> Spec-compliant placement id lookup</div></li><li><span class="chip a-me">3</span><div><code>96616e761</code> Retransmitted images refresh their cells</div></li><li><span class="chip a-me">4</span><div><code>ae709c1de</code> Placeholder rows tracked into scrollback</div></li><li><span class="chip a-me">5</span><div><code>5ff02f544</code> Rows resolve on the screen they were placed on</div></li><li><span class="chip a-caoer">6</span><div><code>6dcb48dce</code> Early placeholders, replaced placements</div></li><li><span class="chip a-me">7</span><div><code>81ea375e6</code> Aspect-preserving fit at render time</div></li><li><span class="chip a-me">8</span><div><code>c53ff45c1</code> Image rows survive a resize</div></li><li><span class="chip a-me">9</span><div><code>6268aa2b4</code> Decode placeholders like kitty</div></li><li><span class="chip a-me">10</span><div><code>bb0cb6c8f</code> A placement id means exactly that placement</div></li><li><span class="chip a-me">11</span><div><code>cfa132de5</code> U= read as a number</div></li><li><span class="chip a-me">12</span><div><code>23bf74247</code> Tiles outside the grid are kept</div></li><li><span class="chip a-me">13</span><div><code>20af8afdf</code> Retransmit only touches placeholder tiles</div></li><li><span class="chip a-me">14</span><div><code>b9547a420</code> Changelog entries</div></li><li><span class="chip a-me">15</span><div><code>a35cd648c</code> Delete detaches every tile that resolved to it</div></li><li><span class="chip a-me">16</span><div><code>77774acff</code> Puts replace only their own kind or their own id</div></li><li><span class="chip a-me">17</span><div><code>4ebaa14ab</code> Recut only placeholder tiles, in z order</div></li><li><span class="chip a-me">18</span><div><code>74cc9cd9c</code> Test: degenerate fit sizes draw nothing</div></li></ul>
     <p class="foot" style="margin-top:10px">Branch <code>Liquidmasl:kitty-unicode-placeholders</code> on upstream main <code>b65608c35</code>. Original authors kept; #7924's merge commits dropped.</p>
   </div>
 </div></div>
@@ -363,7 +363,7 @@ pre span{display:block;padding:0 14px;min-width:max-content}
   </div>
 </section>
 <section class="spot" id="fit">
-  <header><span class="n">15</span><h3>The image keeps its aspect ratio</h3><span class="chips"><span class="chip a-me" title="81ea375e6 Aspect-preserving fit at render time">7</span><span class="chip a-me" title="23bf74247 Tiles outside the grid are kept">12</span></span></header>
+  <header><span class="n">15</span><h3>The image keeps its aspect ratio</h3><span class="chips"><span class="chip a-me" title="81ea375e6 Aspect-preserving fit at render time">7</span><span class="chip a-me" title="23bf74247 Tiles outside the grid are kept">12</span><span class="chip a-me" title="74cc9cd9c Test: degenerate fit sizes draw nothing">18</span></span></header>
   <p class="file">wezterm-cell/src/image.rs · wezterm-gui render · codec</p>
   <div class="cols">
     <div class="prose"><p>The spec says the image is fit to the c×r rectangle with its aspect
@@ -458,7 +458,7 @@ pre span{display:block;padding:0 14px;min-width:max-content}
         <li>Every fix has regression tests; those added from fix 4 on were checked to fail without their commit.</li>
         <li>Reviewed with Claude Code's <code>/code-review</code>; its five confirmed findings are fixed in commits 15 to 17, the two others are listed as limits.</li>
         <li>Behaviour compared with kitty 0.32.2 and its source, screenshots above.</li>
-        <li>Daily use, 8 to 12 hours a day, with Claude Code tools drawing images and video through placeholders: commits 1 to 5 since October on Linux and macOS, 6 and 7 since mid-November on Linux. Commits 8 to 17 are new: covered by their tests and the kitty comparison, with only hours of use so far.</li>
+        <li>Daily use, 8 to 12 hours a day, with Claude Code tools drawing images and video through placeholders: commits 1 to 5 since October on Linux and macOS, 6 and 7 since mid-November on Linux. Commits 8 to 18 are new: covered by their tests and the kitty comparison, with only hours of use so far.</li>
       </ul>
     </div>
   </div>
@@ -468,8 +468,8 @@ pre span{display:block;padding:0 14px;min-width:max-content}
 
 <script>
 {
-const S=[{k:'parse',n:'Escape parser',d:'U key',c:[1,11],a:'parser'},{k:'place',n:'Placement',d:'virtual grid stored',c:[1,6,16],a:'placement'},{k:'print',n:'Print',d:'placeholder → tile',c:[1,2,6,7,9,10,12],a:'hook'},{k:'cells',n:'Cells',d:'rows, screens, updates',c:[1,3,4,5,6,8,12,13,15,16,17],a:'rows'},{k:'render',n:'Renderer',d:'fit into grid',c:[1,7,12,14],a:'fit'}];
-const who={1:'a-jeff',2:'a-crem',3:'a-me',4:'a-me',5:'a-me',6:'a-caoer',7:'a-me',8:'a-me',9:'a-me',10:'a-me',11:'a-me',12:'a-me',13:'a-me',14:'a-me',15:'a-me',16:'a-me',17:'a-me'};
+const S=[{k:'parse',n:'Escape parser',d:'U key',c:[1,11],a:'parser'},{k:'place',n:'Placement',d:'virtual grid stored',c:[1,6,16],a:'placement'},{k:'print',n:'Print',d:'placeholder → tile',c:[1,2,6,7,9,10,12],a:'hook'},{k:'cells',n:'Cells',d:'rows, screens, updates',c:[1,3,4,5,6,8,12,13,15,16,17],a:'rows'},{k:'render',n:'Renderer',d:'fit into grid',c:[1,7,12,14,18],a:'fit'}];
+const who={1:'a-jeff',2:'a-crem',3:'a-me',4:'a-me',5:'a-me',6:'a-caoer',7:'a-me',8:'a-me',9:'a-me',10:'a-me',11:'a-me',12:'a-me',13:'a-me',14:'a-me',15:'a-me',16:'a-me',17:'a-me',18:'a-me'};
 const pal={'a-jeff':'var(--blue)','a-crem':'var(--amber)','a-caoer':'var(--green)','a-me':'var(--red)'};
 const col=new Proxy({},{get:(_,c)=>pal[who[c]]});
 const tx=new Proxy({},{get:(_,c)=>who[c]==='a-crem'?'#111':undefined});
