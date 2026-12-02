@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placeholder PR walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review guide colleagues read before approving a PR
+   IDEA a metro map: an image's journey from escape code to pixels, one station per stage
+   PICTURE the line with five stations, each tagged with the commits that touch it
+   COLOUR white / night ink, one colour per author: blue Jeff Cook, amber cremarch, green adapted from caoer, red Liquidmasl
+   TYPE Figtree 800 + Figtree, JetBrains Mono for code
+   LAYOUT title and figures across the top, the line full width, legend + anatomy in two columns, then one stop per section: prose left, code right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9ecf1);--mute:light-dark(#5b6470,#9aa3af);--rule:light-dark(#e3e6ea,#262c35);--code:light-dark(#f5f6f8,#151a21);--add:light-dark(#e7f6ec,#11291b);--addk:light-dark(#0b6b34,#6fd897);--del:light-dark(#fdeceb,#2e1414);--delk:light-dark(#a3221b,#ff8a82);--blue:#0a5cff;--amber:#ffb400;--red:#e6261f;--green:#00a05a;--black:light-dark(#111418,#e9ecf1);--line:light-dark(#111418,#e9ecf1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-weight:800;font-size:21px;line-height:1.2;margin:0}
+h4{font-size:15px;margin:0 0 6px}
+p{margin:0 0 12px}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere;font-variant-ligatures:none}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:18px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--rule);border:2px solid var(--rule)}
+.figs div{background:var(--bg);padding:12px 14px}
+.figs b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.figs span{color:var(--mute);font-size:14px}
+.fig{position:relative;height:200px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig a{cursor:pointer}
+.fig text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink)}
+.fig .d{fill:var(--mute)}
+.fig a:hover circle.st,.fig a:focus circle.st{fill:var(--amber)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;border-top:2px solid var(--line)}
+.legend{list-style:none;margin:0;padding:0}
+.legend li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid var(--rule)}
+.legend code{color:var(--mute);font-size:13px}
+.chip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:800;font-size:13px;color:#fff;flex:none}
+.a-jeff{background:var(--blue)}.a-crem{background:var(--amber);color:#111}.a-caoer{background:var(--green)}.a-me{background:var(--red)}
+.authors{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 0;font-size:15px}
+.who{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dot.a-crem{background:var(--amber)}
+.kit{border-left:4px solid var(--green);padding:6px 0 4px 14px;margin-top:16px}
+.kit ul{margin:0;padding-left:18px}
+.kit li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:800;border-bottom:2px solid var(--line)}
+.shot{margin:14px 0 6px;max-width:100%}
+.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--rule)}
+.cap{color:var(--mute);font-size:14px;margin:4px 0 22px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.t-fix{background:color-mix(in srgb,var(--green) 22%,transparent)}
+.t-part{background:color-mix(in srgb,var(--amber) 30%,transparent)}
+.t-rel{background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.t-lim{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.cell{display:flex;gap:4px;margin:6px 0 14px;flex-wrap:wrap}
+.cell div{border:2px solid var(--line);padding:8px 10px;min-width:92px;text-align:center}
+.cell b{display:block;font:600 20px/1.2 "JetBrains Mono",monospace}
+.cell span{font-size:13px;color:var(--mute)}
+.cell .ph{background:var(--line);color:var(--bg)}
+.cell .ph span{color:inherit;opacity:.8}
+.attr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;font-size:15px}
+.sw{width:44px;height:10px;border-radius:5px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:2px solid var(--line);display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;flex:none}
+.nav a:hover{color:var(--blue)}
+.spot{border-bottom:1px solid var(--rule);padding-block:28px}
+.spot header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spot .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:4px solid var(--line);background:var(--bg);font-weight:800;flex:none}
+.spot .chips{display:flex;gap:4px;margin-left:auto}
+.file{color:var(--mute);font:13px/1.5 "JetBrains Mono",monospace;margin:6px 0 14px 46px;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.prose{max-width:62ch}
+.prose ul,.prose ol{padding-left:20px;margin:0 0 12px}
+.checks{border-left:4px solid var(--amber);padding:6px 0 4px 14px;margin-top:16px}
+.checks ul{margin:0;padding-left:18px}
+.checks li{margin-bottom:6px}
+.codewrap{background:var(--code);border:1px solid var(--rule);max-height:640px;overflow:auto}
+pre{margin:0;padding:12px 0}
+pre code{display:block;font-size:13px;line-height:1.5;overflow-wrap:normal;white-space:pre}
+pre span{display:block;padding:0 14px;min-width:max-content}
+.add{background:var(--add);color:var(--addk)}
+.del{background:var(--del);color:var(--delk)}
+.hunk{color:var(--mute);font-style:italic;padding-top:6px}
+.gap{color:var(--mute);text-align:center;padding:6px 0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.notes ul{padding-left:20px;margin:0}
+.notes li{margin-bottom:8px}
+.foot{color:var(--mute);font-size:14px}
+@media(max-width:900px){.top,.two,.cols{grid-template-columns:minmax(0,1fr)}.two{gap:20px}}
+@media(max-width:600px){.file{margin-left:0}.figs b{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Kitty Unicode placeholders, stop by stop</h1>
+      <p class="lede">Placeholder text is decoded when it is printed into ordinary image tiles on cells. Everything after #7924 makes later events reach those tiles (retransmits, deletes, scrollback, the other screen, late arrivals, replaced grids), matches kitty where the first version differed, and lets the renderer fit the image as the spec says.</p>
+      <div class="authors"><span class="who"><span class="dot a-jeff"></span>Jeff Cook</span><span class="who"><span class="dot a-crem"></span>cremarch</span><span class="who"><span class="dot a-caoer"></span>adapted from caoer</span><span class="who"><span class="dot a-me"></span>Liquidmasl</span></div>
+    </div>
+    <div class="figs">
+      <div><b>14</b><span>commits</span></div>
+      <div><b>763</b><span>lines of code</span></div>
+      <div><b>607</b><span>lines of tests</span></div>
+      <div><b>428 ✓</b><span>workspace tests, 0 failed</span></div>
+    </div>
+  </div>
+  <div class="fig" id="metro" aria-label="Pipeline from escape parser to renderer"><svg id="msvg" role="img"></svg></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2 style="margin-top:24px">What a placeholder cell carries</h2>
+    <p>The client prints text. One cell holds the placeholder character plus up to three combining marks, and two colours do the rest:</p>
+    <div class="cell">
+      <div class="ph"><b>U+10EEEE</b><span>placeholder</span></div>
+      <div><b>◌̅</b><span>row</span></div>
+      <div><b>◌̍</b><span>column</span></div>
+      <div><b>◌̎</b><span>id, top 8 bits</span></div>
+    </div>
+    <div class="attr">
+      <span class="sw" style="background:linear-gradient(90deg,#000,#2a6)"></span><span><b>Foreground colour</b>: image id, low 24 bits</span>
+      <span class="sw" style="background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 9px)"></span><span><b>Underline colour</b>: placement id, optional</span>
+    </div>
+    <p style="margin-top:14px">A separate <code>a=p,U=1,c=…,r=…</code> command says how big the grid is. Each cell then shows tile (row, col) of that grid.</p>
+  </div>
+  <div>
+    <h2 style="margin-top:24px">The commits</h2>
+    <ul class="legend"><li><span class="chip a-jeff">1</span><div><code>2a0f0876d</code> Unicode placeholders, the feature (#7924)</div></li><li><span class="chip a-crem">2</span><div><code>6e24a89b3</code> Spec-compliant placement id lookup</div></li><li><span class="chip a-me">3</span><div><code>96616e761</code> Retransmitted images refresh their cells</div></li><li><span class="chip a-me">4</span><div><code>ae709c1de</code> Placeholder rows tracked into scrollback</div></li><li><span class="chip a-me">5</span><div><code>5ff02f544</code> Rows resolve on the screen they were placed on</div></li><li><span class="chip a-caoer">6</span><div><code>6dcb48dce</code> Early placeholders, replaced placements</div></li><li><span class="chip a-me">7</span><div><code>81ea375e6</code> Aspect-preserving fit at render time</div></li><li><span class="chip a-me">8</span><div><code>c53ff45c1</code> Image rows survive a resize</div></li><li><span class="chip a-me">9</span><div><code>6268aa2b4</code> Decode placeholders like kitty</div></li><li><span class="chip a-me">10</span><div><code>bb0cb6c8f</code> A placement id means exactly that placement</div></li><li><span class="chip a-me">11</span><div><code>cfa132de5</code> U= read as a number</div></li><li><span class="chip a-me">12</span><div><code>23bf74247</code> Tiles outside the grid are kept</div></li><li><span class="chip a-me">13</span><div><code>20af8afdf</code> Retransmit only touches placeholder tiles</div></li><li><span class="chip a-me">14</span><div><code>b9547a420</code> Changelog entries</div></li></ul>
+    <p class="foot" style="margin-top:10px">Branch <code>Liquidmasl:kitty-unicode-placeholders</code> on upstream main <code>b65608c35</code>. Original authors kept; #7924's merge commits dropped.</p>
+  </div>
+</div></div>
+
+<nav class="nav scroll"><a href="#parser">1. The parser learns the U key</a><a href="#placement">2. A virtual placement is stored, not drawn</a><a href="#hook">3. Printing branches for the placeholder character</a><a href="#decode">4. Decoding a placeholder cell</a><a href="#lookup">5. Which placement a placeholder means</a><a href="#tile">6. From row and column to a tile on the cell</a><a href="#rows">7. Remembering where placeholders were printed</a><a href="#screens">8. Rows belong to a screen</a><a href="#retransmit">9. A retransmitted image updates its placeholders</a><a href="#delete">10. Delete and reset reach virtual placements</a><a href="#memory">11. Image memory budget</a><a href="#late">12. Placeholders that arrive before their image</a><a href="#rebind">13. A replaced placement recuts its tiles</a><a href="#resize">14. Image rows survive a resize</a><a href="#fit">15. The image keeps its aspect ratio</a><a href="#changelog">16. Changelog</a><a href="#kitty">Checked against kitty</a><a href="#related">Related issues</a><a href="#notes">Reviewer notes</a></nav>
+
+<div class="band" style="padding-top:8px"><div class="wrap">
+
+<section class="spot" id="parser">
+  <header><span class="n">1</span><h3>The parser learns the U key</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-me" title="cfa132de5 U= read as a number">11</span></span></header>
+  <p class="file">wezterm-escape-parser/src/apc.rs</p>
+  <div class="cols">
+    <div class="prose"><p>A kitty placement command gets one more key. <code>U</code> marks a
+     <em>virtual</em> placement: the image is registered with a grid size, and
+     nothing is drawn until the client prints placeholder cells. Like kitty,
+     the key is read as a number and any non-zero value counts; text that isn't
+     a number makes the command invalid.</p><div class="kit"><h4>Matches kitty</h4><ul><li>Kitty parses <code>U</code> as an unsigned number, non-zero meaning set (<code>parse-graphics-command.h</code>).</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="hunk">pub struct KittyImagePlacement {</span><span class="ctx">     /// z=...</span><span class="ctx">     pub z_index: Option&lt;i32&gt;,</span><span class="add">+    /// U=1 makes this a virtual placement; nothing is displayed</span><span class="add">+    /// until the application prints U+10EEEE placeholder characters</span><span class="add">+    /// that reference it.</span><span class="add">+    /// &lt;https://sw.kovidgoyal.net/kitty/graphics-protocol/#unicode-placeholders&gt;</span><span class="add">+    pub unicode_placeholder: bool,</span><span class="ctx"> }</span><span class="ctx"> </span><span class="hunk">impl KittyImagePlacement {</span><span class="ctx">             },</span><span class="ctx">             z_index: geti(keys, &quot;z&quot;),</span><span class="add">+            // Kitty reads U as a number and treats any non-zero value as set</span><span class="add">+            unicode_placeholder: match get(keys, &quot;U&quot;).map(str::parse::&lt;u32&gt;) {</span><span class="add">+                None =&gt; false,</span><span class="add">+                Some(Ok(value)) =&gt; value != 0,</span><span class="add">+                Some(Err(_)) =&gt; return None,</span><span class="add">+            },</span><span class="ctx">         })</span><span class="ctx">     }</span><span class="hunk">impl KittyImagePlacement {</span><span class="ctx"> </span><span class="ctx">         set(keys, &quot;z&quot;, &amp;self.z_index);</span><span class="add">+</span><span class="add">+        if self.unicode_placeholder {</span><span class="add">+            keys.insert(&quot;U&quot;, &quot;1&quot;.to_string());</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="hunk">mod test {</span><span class="ctx">     use k9::assert_equal as assert_eq;</span><span class="ctx"> </span><span class="add">+    #[test]</span><span class="add">+    fn kitty_unicode_placeholder_key() {</span><span class="add">+        let placeholder = |apc: &amp;str| match KittyImage::parse_apc(apc.as_bytes()) {</span><span class="add">+            Some(KittyImage::Display { placement, .. }) =&gt; Some(placement.unicode_placeholder),</span><span class="add">+            _ =&gt; None,</span><span class="add">+        };</span><span class="add">+        assert_eq!(placeholder(&quot;Ga=p,i=1&quot;), Some(false));</span><span class="add">+        assert_eq!(placeholder(&quot;Ga=p,i=1,U=0&quot;), Some(false));</span><span class="add">+        assert_eq!(placeholder(&quot;Ga=p,i=1,U=1&quot;), Some(true));</span><span class="add">+        assert_eq!(placeholder(&quot;Ga=p,i=1,U=2&quot;), Some(true));</span><span class="add">+        assert_eq!(placeholder(&quot;Ga=p,i=1,U=x&quot;), None);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     #[test]</span><span class="ctx">     fn kitty_payload() {</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="placement">
+  <header><span class="n">2</span><h3>A virtual placement is stored, not drawn</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-caoer" title="6dcb48dce Early placeholders, replaced placements">6</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>A put with <code>U</code> branches off before
+     <code>assign_image_to_cells</code>: the cursor does not move and no cell is
+     touched. It records <code>cols × rows</code> and a z-index under
+     <code>(image id, placement id)</code>. Without <code>c</code> or <code>r</code>,
+     the missing size comes from the image's natural size in cells, as in kitty.</p>
+     <p>Putting a virtual placement doesn't remove a regular placement of the same
+     image. If the put <em>replaces</em> a placement with a different grid, the
+     existing tiles are recut, and placeholders that were waiting for this
+     placement are resolved (both from commit 6).</p><div class="kit"><h4>Matches kitty</h4><ul><li>Missing <code>c</code>/<code>r</code>: natural size, same as kitty (<code>grman_put_cell_image</code>).</li></ul></div><div class="checks"><h4>Check the intent</h4><ul><li>A put without a placement id replaces the earlier id-less placement here. Kitty adds a second placement instead, and an id-less placeholder then shows one of them. Replacing is what a client redrawing at a new size means, and it is deterministic, but it is a difference.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="del">-        if image_id != 0 {</span><span class="add">+        if image_id != 0 &amp;&amp; !placement.unicode_placeholder {</span><span class="ctx">             self.kitty_remove_placement(image_id, placement.placement_id);</span><span class="ctx">         }</span><span class="hunk">impl TerminalState {</span><span class="ctx">         let (image_width, image_height) = img.data().dimensions()?;</span><span class="ctx"> </span><span class="add">+        if placement.unicode_placeholder {</span><span class="add">+            return self.kitty_img_place_virtual(image_id, placement, image_width, image_height);</span><span class="add">+        }</span><span class="gap">⋯</span><span class="add">+    /// Record a virtual placement (`U=1`). It doesn&#x27;t touch the cell model</span><span class="add">+    /// or the cursor; the image shows up wherever the application later</span><span class="add">+    /// prints U+10EEEE placeholder cells that reference it.</span><span class="add">+    fn kitty_img_place_virtual(</span><span class="add">+        &amp;mut self,</span><span class="add">+        image_id: u32,</span><span class="add">+        placement: KittyImagePlacement,</span><span class="add">+        image_width: u32,</span><span class="add">+        image_height: u32,</span><span class="add">+    ) -&gt; anyhow::Result&lt;()&gt; {</span><span class="add">+        let (cols, rows) = match (placement.columns, placement.rows) {</span><span class="add">+            (Some(c), Some(r)) =&gt; (c as usize, r as usize),</span><span class="add">+            (c, r) =&gt; {</span><span class="add">+                // The client left the grid size up to us; size it the same</span><span class="add">+                // way a regular placement would be, from the cell geometry.</span><span class="add">+                let cell_pixel_width = self.pixel_width / self.screen().physical_cols;</span><span class="add">+                let cell_pixel_height = self.pixel_height / self.screen().physical_rows;</span><span class="add">+                anyhow::ensure!(</span><span class="add">+                    cell_pixel_width != 0 &amp;&amp; cell_pixel_height != 0,</span><span class="add">+                    &quot;virtual placement has no explicit grid and the \</span><span class="add">+                     terminal has no cell pixel dimensions&quot;</span><span class="add">+                );</span><span class="add">+                (</span><span class="add">+                    c.map(|c| c as usize)</span><span class="add">+                        .unwrap_or_else(|| (image_width as usize).div_ceil(cell_pixel_width)),</span><span class="add">+                    r.map(|r| r as usize)</span><span class="add">+                        .unwrap_or_else(|| (image_height as usize).div_ceil(cell_pixel_height)),</span><span class="add">+                )</span><span class="add">+            }</span><span class="add">+        };</span><span class="add">+        anyhow::ensure!(</span><span class="add">+            cols &gt; 0 &amp;&amp; rows &gt; 0,</span><span class="add">+            &quot;refusing virtual placement with zero dimensions ({}x{})&quot;,</span><span class="add">+            cols,</span><span class="add">+            rows</span><span class="add">+        );</span><span class="add">+</span><span class="add">+        let new_placement = KittyVirtualPlacement {</span><span class="add">+            cols,</span><span class="add">+            rows,</span><span class="add">+            z_index: placement.z_index.unwrap_or(0),</span><span class="add">+        };</span><span class="add">+        let old_placement = self</span><span class="add">+            .kitty_img</span><span class="add">+            .virtual_placements</span><span class="add">+            .insert((image_id, placement.placement_id), new_placement);</span><span class="add">+        log::trace!(</span><span class="add">+            &quot;record virtual placement for {} {:?}: {}x{} cells&quot;,</span><span class="add">+            image_id,</span><span class="add">+            placement.placement_id,</span><span class="add">+            cols,</span><span class="add">+            rows</span><span class="add">+        );</span><span class="add">+</span><span class="add">+        if let Some(old_placement) = old_placement.filter(|old| *old != new_placement) {</span><span class="add">+            self.kitty_rebind_placeholder_tiles(</span><span class="add">+                image_id,</span><span class="add">+                placement.placement_id,</span><span class="add">+                old_placement,</span><span class="add">+                new_placement,</span><span class="add">+            );</span><span class="add">+        }</span><span class="add">+        self.kitty_resolve_pending_placeholders();</span><span class="add">+        Ok(())</span><span class="add">+    }</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="hook">
+  <header><span class="n">3</span><h3>Printing branches for the placeholder character</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span></span></header>
+  <p class="file">term/src/terminalstate/performer.rs</p>
+  <div class="cols">
+    <div class="prose"><p>The only change in the hot print path. A grapheme that starts with
+     <code>U+10EEEE</code> is offered to the kitty code first. If it can't be
+     resolved (unknown image or placement, graphics off) it is printed as normal
+     text, exactly as before. Every other grapheme pays one
+     <code>starts_with</code>.</p><div class="checks"><h4>Check the intent</h4><ul><li>An unresolved placeholder reaches font rendering and shows as a box, with wezterm's 'Font problem' notification. Kitty draws it blank. Left for a follow-up: the fix belongs in the GUI's shaping.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="hunk">…</span><span class="ctx"> use crate::terminal::{Alert, Progress};</span><span class="add">+use crate::terminalstate::kitty::KITTY_UNICODE_PLACEHOLDER;</span><span class="ctx"> use crate::terminalstate::{</span><span class="ctx">     default_color_map, CharSet, MouseEncoding, TabStop, UnicodeVersionStackEntry,</span><span class="hunk">impl&lt;&#x27;a&gt; Performer&lt;&#x27;a&gt; {</span><span class="ctx">                 self.pen</span><span class="ctx">             );</span><span class="del">-            self.screen_mut()</span><span class="del">-                .set_cell_grapheme(x, y, g, print_width, pen, seqno);</span><span class="add">+            if g.starts_with(KITTY_UNICODE_PLACEHOLDER)</span><span class="add">+                &amp;&amp; self.kitty_print_unicode_placeholder(x, y, g, &amp;pen, seqno)</span><span class="add">+            {</span><span class="add">+                // The cell now shows a tile of a kitty virtual placement</span><span class="add">+            } else {</span><span class="add">+                self.screen_mut()</span><span class="add">+                    .set_cell_grapheme(x, y, g, print_width, pen, seqno);</span><span class="add">+            }</span><span class="ctx"> </span><span class="ctx">             if !wrappable {</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="decode">
+  <header><span class="n">4</span><h3>Decoding a placeholder cell</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-crem" title="6e24a89b3 Spec-compliant placement id lookup">2</span><span class="chip a-me" title="6268aa2b4 Decode placeholders like kitty">9</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>A placeholder carries its reference in attributes the terminal
+     already parses:</p>
+     <ul><li>up to three combining diacritics: row, column, and the top 8 bits of
+     the image id. Each diacritic stands for its index in kitty's table. As in
+     kitty, a mark that isn't in the table counts as omitted, and marks beyond
+     the third are ignored;</li>
+     <li>the <strong>foreground colour</strong> carries the low 24 bits of the image
+     id (true colour), or 8 bits (palette index);</li>
+     <li>the <strong>underline colour</strong> optionally carries a placement id; 0
+     means none (cremarch).</li></ul>
+     <p>Omitted values follow kitty's rule for runs: a placeholder continues the
+     one to its left if both refer to the same image and placement and the values
+     it does give agree. It then takes row, next column and the id's high byte
+     from there. Otherwise omitted values are 0.</p><div class="kit"><h4>Matches kitty</h4><ul><li>Diacritics, the run rule and inferring the high byte all mirror <code>render_line_graphics</code> in kitty's <code>screen.c</code>.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+/// Returns the row/column/id value encoded by a placeholder diacritic</span><span class="add">+fn diacritic_value(c: char) -&gt; Option&lt;u32&gt; {</span><span class="add">+    KITTY_ROW_COLUMN_DIACRITICS</span><span class="add">+        .binary_search(&amp;(c as u32))</span><span class="add">+        .ok()</span><span class="add">+        .map(|idx| idx as u32)</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// Decodes the 24-bit id that placeholder cells smuggle through a color</span><span class="add">+/// attribute: a true color carries it in the rgb bits, while a palette</span><span class="add">+/// index carries the low 8 bits.</span><span class="add">+fn color_encoded_id(color: ColorAttribute) -&gt; Option&lt;u32&gt; {</span><span class="add">+    match color {</span><span class="add">+        ColorAttribute::TrueColorWithPaletteFallback(c, _)</span><span class="add">+        | ColorAttribute::TrueColorWithDefaultFallback(c) =&gt; {</span><span class="add">+            let (r, g, b, _) = c.to_srgb_u8();</span><span class="add">+            Some(((r as u32) &lt;&lt; 16) | ((g as u32) &lt;&lt; 8) | (b as u32))</span><span class="add">+        }</span><span class="add">+        ColorAttribute::PaletteIndex(idx) =&gt; Some(idx as u32),</span><span class="add">+        ColorAttribute::Default =&gt; None,</span><span class="add">+    }</span><span class="add">+}</span><span class="gap">⋯</span><span class="add">+        // Up to three diacritics follow the placeholder: row, column, and</span><span class="add">+        // the most significant byte of the image id. As in kitty, one that</span><span class="add">+        // isn&#x27;t in the table counts as omitted, and any beyond the third</span><span class="add">+        // are ignored.</span><span class="add">+        let mut values = [None; 3];</span><span class="add">+        for (value, c) in values.iter_mut().zip(g.chars().skip(1)) {</span><span class="add">+            *value = diacritic_value(c);</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        // The low 24 bits of the image id travel in the foreground color,</span><span class="add">+        // the optional high byte in the third diacritic. An optional</span><span class="add">+        // placement id travels in the underline color.</span><span class="add">+        let id_low = match color_encoded_id(pen.foreground()) {</span><span class="add">+            Some(id) =&gt; id,</span><span class="add">+            None =&gt; return false,</span><span class="add">+        };</span><span class="add">+        // An underline color of zero means the same as not specifying one</span><span class="add">+        let placement_id = color_encoded_id(pen.underline_color()).filter(|&amp;id| id != 0);</span><span class="add">+</span><span class="add">+        // Kitty&#x27;s rule for runs of placeholders: one continues the</span><span class="add">+        // placeholder to its left if both refer to the same image and</span><span class="add">+        // placement and the values it does give agree, taking the others</span><span class="add">+        // from there. Otherwise, omitted values are 0.</span><span class="add">+        let [row, col, id_high] = values;</span><span class="add">+        let (row, col, id_high) = match self.kitty_placeholder_to_left(x, y) {</span><span class="add">+            Some(left)</span><span class="add">+                if left.image_id &amp; 0xff_ffff == id_low</span><span class="add">+                    &amp;&amp; left.placement_id == placement_id</span><span class="add">+                    &amp;&amp; row.map_or(true, |row| row == left.row)</span><span class="add">+                    &amp;&amp; col.map_or(true, |col| col == left.col + 1)</span><span class="add">+                    &amp;&amp; id_high.map_or(true, |high| high == left.image_id &gt;&gt; 24) =&gt;</span><span class="add">+            {</span><span class="add">+                (left.row, left.col + 1, left.image_id &gt;&gt; 24)</span><span class="add">+            }</span><span class="add">+            _ =&gt; (row.unwrap_or(0), col.unwrap_or(0), id_high.unwrap_or(0)),</span><span class="add">+        };</span><span class="add">+        let image_id = id_low | id_high &lt;&lt; 24;</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="lookup">
+  <header><span class="n">5</span><h3>Which placement a placeholder means</h3><span class="chips"><span class="chip a-crem" title="6e24a89b3 Spec-compliant placement id lookup">2</span><span class="chip a-caoer" title="6dcb48dce Early placeholders, replaced placements">6</span><span class="chip a-me" title="bb0cb6c8f A placement id means exactly that placement">10</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>A placeholder that encodes a placement id refers to exactly that
+     placement, and shows nothing if it doesn't exist. One without a placement
+     id refers to <em>any</em> virtual placement of the image. That is
+     cremarch's fix from nvim + snacks.image, which create placements with ids
+     but never emit an underline colour.</p>
+     <p>Among several candidates, the id-less placement wins, then the lowest
+     id, so the choice is stable. Printing, continuing runs and rebinding all
+     ask this one function.</p><div class="kit"><h4>Matches kitty</h4><ul><li>Exact match for an encoded placement id, as in kitty (<code>grman_put_cell_image</code>).</li></ul></div><div class="checks"><h4>Check the intent</h4><ul><li>Kitty picks the first virtual placement it finds, in hash map order. We pick deterministically. Both are within the spec's 'any'.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+/// What the placeholder tile of a cell refers to.</span><span class="add">+struct PlaceholderTile {</span><span class="add">+    image_id: u32,</span><span class="add">+    /// The placement id the placeholder encoded, if any</span><span class="add">+    placement_id: Option&lt;u32&gt;,</span><span class="add">+    row: u32,</span><span class="add">+    col: u32,</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// Find the virtual placement that a placeholder referencing `placement_id`</span><span class="add">+/// resolves to, returning its placement id along with it. As in kitty, a</span><span class="add">+/// placeholder that encodes a placement id refers to exactly that one, and</span><span class="add">+/// one that doesn&#x27;t refers to any virtual placement of the image: the one</span><span class="add">+/// without an id if there is one, else the lowest id, so the choice is</span><span class="add">+/// stable.</span><span class="add">+fn resolve_virtual_placement(</span><span class="add">+    placements: &amp;HashMap&lt;(u32, Option&lt;u32&gt;), KittyVirtualPlacement&gt;,</span><span class="add">+    image_id: u32,</span><span class="add">+    placement_id: Option&lt;u32&gt;,</span><span class="add">+) -&gt; Option&lt;(Option&lt;u32&gt;, KittyVirtualPlacement)&gt; {</span><span class="add">+    match placement_id {</span><span class="add">+        Some(_) =&gt; placements</span><span class="add">+            .get(&amp;(image_id, placement_id))</span><span class="add">+            .map(|vp| (placement_id, *vp)),</span><span class="add">+        None =&gt; placements</span><span class="add">+            .iter()</span><span class="add">+            .filter(|((id, _), _)| *id == image_id)</span><span class="add">+            .min_by_key(|((_, pid), _)| *pid)</span><span class="add">+            .map(|((_, pid), vp)| (*pid, *vp)),</span><span class="add">+    }</span><span class="add">+}</span><span class="ctx"> </span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="tile">
+  <header><span class="n">6</span><h3>From row and column to a tile on the cell</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-me" title="81ea375e6 Aspect-preserving fit at render time">7</span><span class="chip a-me" title="23bf74247 Tiles outside the grid are kept">12</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>The cell's text becomes a blank, so a resolved placeholder never
+     reaches font fallback. It gets an <code>ImageCell</code> tile whose coordinates
+     mean "cell (col, row) of a cols×rows grid", marked <code>fit_to_grid</code>; the
+     renderer does the fitting.</p>
+     <p>A position outside the grid keeps its tile too. The renderer draws
+     nothing there, and if the placement grows to include it, it shows, as kitty
+     does by resolving when rendering. <code>tile_position</code> reads a tile's grid
+     position back, which is how runs continue from the cell to the left.</p>
+     <p>The cell's row is recorded as a stable row for this image and screen, so
+     later updates can find it.</p><div class="checks"><h4>Check the intent</h4><ul><li>Resolution happens at print time; kitty resolves at render time. Commits 3, 6, 7 and 12 close the gaps that shows. What's left is listed under known limits.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+/// A kitty virtual placement (`U=1`): remembers how the image is to be</span><span class="add">+/// mapped onto a grid of cells. The image is only displayed where the</span><span class="add">+/// application prints placeholder cells referencing it.</span><span class="add">+#[derive(Debug, Clone, Copy, PartialEq, Eq)]</span><span class="add">+struct KittyVirtualPlacement {</span><span class="add">+    cols: usize,</span><span class="add">+    rows: usize,</span><span class="add">+    z_index: i32,</span><span class="add">+}</span><span class="add">+</span><span class="add">+impl KittyVirtualPlacement {</span><span class="add">+    /// The tile for the placeholder cell at (row, col) of this placement,</span><span class="add">+    /// as its position within the grid that the renderer fits the image</span><span class="add">+    /// into. A position outside the grid is kept too: the renderer draws</span><span class="add">+    /// nothing there, and it shows if the placement grows to include it.</span><span class="add">+    fn tile(&amp;self, row: u32, col: u32) -&gt; (TextureCoordinate, TextureCoordinate) {</span><span class="add">+        let cols = self.cols as f32;</span><span class="add">+        let rows = self.rows as f32;</span><span class="add">+        (</span><span class="add">+            TextureCoordinate::new_f32(col as f32 / cols, row as f32 / rows),</span><span class="add">+            TextureCoordinate::new_f32((col + 1) as f32 / cols, (row + 1) as f32 / rows),</span><span class="add">+        )</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// The (row, col) of this placement that a tile was cut for.</span><span class="add">+    fn tile_position(&amp;self, tile: &amp;ImageCell) -&gt; (u32, u32) {</span><span class="add">+        let row = (tile.top_left().y.into_inner() * self.rows as f32).round() as u32;</span><span class="add">+        let col = (tile.top_left().x.into_inner() * self.cols as f32).round() as u32;</span><span class="add">+        (row, col)</span><span class="add">+    }</span><span class="add">+}</span><span class="gap">⋯</span><span class="add">+        let vp =</span><span class="add">+            resolve_virtual_placement(&amp;self.kitty_img.virtual_placements, image_id, placement_id)</span><span class="add">+                .map(|(_, vp)| vp);</span><span class="add">+        let img = self.kitty_img.id_to_data.get(&amp;image_id).map(Arc::clone);</span><span class="add">+        let (vp, img) = match (vp, img) {</span><span class="add">+            (Some(vp), Some(img)) =&gt; (vp, img),</span><span class="add">+            _ =&gt; {</span><span class="add">+                self.kitty_img.unresolved_placeholders = true;</span><span class="add">+                return false;</span><span class="add">+            }</span><span class="add">+        };</span><span class="add">+</span><span class="add">+        // Blank the cell: the placeholder text must never reach the font</span><span class="add">+        // system. Its tile keeps its grid position even outside the grid,</span><span class="add">+        // as kitty resolves placeholders when rendering and shows them if</span><span class="add">+        // the placement grows.</span><span class="add">+        let mut cell = Cell::new(&#x27; &#x27;, pen.clone());</span><span class="add">+        let (top_left, bottom_right) = vp.tile(row, col);</span><span class="add">+        cell.attrs_mut().attach_image(Box::new(</span><span class="add">+            ImageCell::with_z_index(</span><span class="add">+                top_left,</span><span class="add">+                bottom_right,</span><span class="add">+                img,</span><span class="add">+                vp.z_index,</span><span class="add">+                0,</span><span class="add">+                0,</span><span class="add">+                0,</span><span class="add">+                0,</span><span class="add">+                Some(image_id),</span><span class="add">+                placement_id,</span><span class="add">+            )</span><span class="add">+            .fit_to_grid(),</span><span class="add">+        ));</span><span class="add">+</span><span class="add">+        {</span><span class="add">+            let row = self.screen().visible_row_to_stable_row(y);</span><span class="add">+            let screen = self.screen.active_kind();</span><span class="add">+            self.kitty_img</span><span class="add">+                .placeholder_rows</span><span class="add">+                .entry((image_id, screen))</span><span class="add">+                .and_modify(|rows| {</span><span class="add">+                    rows.start = rows.start.min(row);</span><span class="add">+                    rows.end = rows.end.max(row + 1);</span><span class="add">+                })</span><span class="add">+                .or_insert(row..row + 1);</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        self.screen_mut().set_cell(x, y, &amp;cell, seqno);</span><span class="add">+        true</span><span class="add">+    }</span><span class="gap">⋯</span><span class="add">+    /// What the placeholder tile shown by the cell to the left of (x, y)</span><span class="add">+    /// refers to, so that a placeholder with omitted values can continue</span><span class="add">+    /// from it.</span><span class="add">+    fn kitty_placeholder_to_left(</span><span class="add">+        &amp;mut self,</span><span class="add">+        x: usize,</span><span class="add">+        y: VisibleRowIndex,</span><span class="add">+    ) -&gt; Option&lt;PlaceholderTile&gt; {</span><span class="add">+        if x == 0 {</span><span class="add">+            return None;</span><span class="add">+        }</span><span class="add">+        let tile = {</span><span class="add">+            let cell = self.screen_mut().get_cell(x - 1, y)?;</span><span class="add">+            cell.attrs()</span><span class="add">+                .images()?</span><span class="add">+                .into_iter()</span><span class="add">+                .find(|tile| tile.fits_to_grid())?</span><span class="add">+        };</span><span class="add">+        let image_id = tile.image_id()?;</span><span class="add">+        let (_, vp) = resolve_virtual_placement(</span><span class="add">+            &amp;self.kitty_img.virtual_placements,</span><span class="add">+            image_id,</span><span class="add">+            tile.placement_id(),</span><span class="add">+        )?;</span><span class="add">+        let (row, col) = vp.tile_position(&amp;tile);</span><span class="add">+        Some(PlaceholderTile {</span><span class="add">+            image_id,</span><span class="add">+            placement_id: tile.placement_id(),</span><span class="add">+            row,</span><span class="add">+            col,</span><span class="add">+        })</span><span class="add">+    }</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="rows">
+  <header><span class="n">7</span><h3>Remembering where placeholders were printed</h3><span class="chips"><span class="chip a-me" title="ae709c1de Placeholder rows tracked into scrollback">4</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>Placeholder tiles can be anywhere, since the client prints them like
+     text. The original code updated or removed them by walking the visible
+     screen, which missed everything in scrollback.</p>
+     <p>Each image keeps one <code>min..max</code> range of stable rows per screen,
+     grown as placeholders are printed. Updates and deletes walk that range: it
+     reaches scrollback, and costs the image's height, not the screen size. That
+     matters for video, which retransmits every frame.</p><div class="checks"><h4>Check the intent</h4><ul><li>An id reused far apart makes a wide range. It's bounded by scrollback, so it's never worse than a full scan.</li><li>Like regular placements (#2422), stable rows go stale when a resize rewraps lines above them, and an update can then miss the image.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+    virtual_placements: HashMap&lt;(u32, Option&lt;u32&gt;), KittyVirtualPlacement&gt;,</span><span class="add">+    /// The stable rows that placeholder cells of each image id were</span><span class="add">+    /// printed on, per screen, so that updating or removing the image</span><span class="add">+    /// reaches them wherever they are now: in scrollback, or on the</span><span class="add">+    /// screen that isn&#x27;t active.</span><span class="add">+    placeholder_rows: HashMap&lt;(u32, ScreenKind), Range&lt;StableRowIndex&gt;&gt;,</span><span class="add">+    /// Set when a placeholder couldn&#x27;t be resolved because its image or</span><span class="add">+    /// virtual placement doesn&#x27;t exist yet, so that those arriving doesn&#x27;t</span><span class="add">+    /// have to scan the screen unless there is something to find.</span><span class="add">+    unresolved_placeholders: bool,</span><span class="gap">⋯</span><span class="add">+    /// The extent of the rows that placeholders of an image were printed</span><span class="add">+    /// on, one per screen they were printed on.</span><span class="add">+    fn kitty_placeholder_extents(&amp;self, image_id: u32) -&gt; Vec&lt;PlacementInfo&gt; {</span><span class="add">+        self.kitty_img</span><span class="add">+            .placeholder_rows</span><span class="add">+            .iter()</span><span class="add">+            .filter(|((id, _), _)| *id == image_id)</span><span class="add">+            .map(|((_, screen), rows)| PlacementInfo {</span><span class="add">+                first_row: rows.start,</span><span class="add">+                rows: (rows.end - rows.start) as usize,</span><span class="add">+                cols: 0,</span><span class="add">+                screen: *screen,</span><span class="add">+            })</span><span class="add">+            .collect()</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// Detach a virtual placement from the rows its placeholders were</span><span class="add">+    /// printed on, wherever those rows are now.</span><span class="add">+    fn kitty_remove_virtual_placement_from_model(</span><span class="add">+        &amp;mut self,</span><span class="add">+        image_id: u32,</span><span class="add">+        placement_id: Option&lt;u32&gt;,</span><span class="add">+    ) {</span><span class="add">+        for info in self.kitty_placeholder_extents(image_id) {</span><span class="add">+            self.kitty_remove_placement_from_model(image_id, placement_id, info);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// Once an image has no virtual placements left, no placeholder can</span><span class="add">+    /// resolve to it anymore and its rows no longer need tracking.</span><span class="add">+    fn kitty_forget_unused_placeholder_rows(&amp;mut self, image_id: u32) {</span><span class="add">+        if !self</span><span class="add">+            .kitty_img</span><span class="add">+            .virtual_placements</span><span class="add">+            .keys()</span><span class="add">+            .any(|(id, _)| *id == image_id)</span><span class="add">+        {</span><span class="add">+            self.kitty_img</span><span class="add">+                .placeholder_rows</span><span class="add">+                .retain(|(id, _), _| *id != image_id);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="screens">
+  <header><span class="n">8</span><h3>Rows belong to a screen</h3><span class="chips"><span class="chip a-me" title="5ff02f544 Rows resolve on the screen they were placed on">5</span></span></header>
+  <p class="file">term/src/terminalstate/mod.rs · image.rs · kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>The primary and alternate screens number their stable rows
+     independently. <code>PlacementInfo</code> stored only a row, which was then
+     resolved against whichever screen was <em>active</em>. Delete an image while
+     <code>vim</code> or <code>less</code> holds the alternate screen, and the walk
+     happened on the wrong screen; the stale image was still there when the app
+     exited.</p>
+     <p>Placements now record a <code>ScreenKind</code>, and one helper walks a
+     placement's lines on its own screen and marks them changed. <strong>This also
+     fixes plain kitty images on main.</strong></p><div class="checks"><h4>Check the intent</h4><ul><li><code>ScreenKind</code> and <code>by_kind_mut</code> are new public API on <code>ScreenOrAlt</code>. Is that the right place?</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="hunk">pub(crate) struct SavedCursor {</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// Identifies the primary or the alternate screen. Each numbers its rows</span><span class="add">+/// independently, so a recorded row is only meaningful together with the</span><span class="add">+/// screen it was recorded on.</span><span class="add">+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]</span><span class="add">+pub enum ScreenKind {</span><span class="add">+    Primary,</span><span class="add">+    Alternate,</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> struct ScreenOrAlt {</span><span class="ctx">     /// The primary screen + scrollback</span><span class="hunk">impl ScreenOrAlt {</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    pub fn active_kind(&amp;self) -&gt; ScreenKind {</span><span class="add">+        if self.alt_screen_is_active {</span><span class="add">+            ScreenKind::Alternate</span><span class="add">+        } else {</span><span class="add">+            ScreenKind::Primary</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// The given screen, whether or not it is the active one</span><span class="add">+    pub fn by_kind_mut(&amp;mut self, kind: ScreenKind) -&gt; &amp;mut Screen {</span><span class="add">+        match kind {</span><span class="add">+            ScreenKind::Primary =&gt; &amp;mut self.screen,</span><span class="add">+            ScreenKind::Alternate =&gt; &amp;mut self.alt_screen,</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     pub fn saved_cursor(&amp;mut self) -&gt; &amp;mut Option&lt;SavedCursor&gt; {</span><span class="ctx">         if self.alt_screen_is_active {</span><span class="gap">⋯</span><span class="hunk">…</span><span class="add">+use crate::terminalstate::ScreenKind;</span><span class="ctx"> use crate::{Position, StableRowIndex, TerminalState};</span><span class="ctx"> use anyhow::Context;</span><span class="hunk">pub struct PlacementInfo {</span><span class="ctx">     pub rows: usize,</span><span class="ctx">     pub cols: usize,</span><span class="add">+    /// The screen that `first_row` refers to</span><span class="add">+    pub screen: ScreenKind,</span><span class="ctx"> }</span><span class="ctx"> </span><span class="hunk">impl TerminalState {</span><span class="ctx">             rows: height_in_cells,</span><span class="ctx">             cols: width_in_cells,</span><span class="add">+            screen: self.screen.active_kind(),</span><span class="ctx">         })</span><span class="ctx">     }</span><span class="gap">⋯</span><span class="add">+    /// Apply `f` to each line a placement covers, on the screen it was</span><span class="add">+    /// placed on even if that screen isn&#x27;t active, and mark the lines</span><span class="add">+    /// that `f` reports as changed.</span><span class="add">+    fn kitty_update_placement_lines(</span><span class="ctx">         &amp;mut self,</span><span class="del">-        image_id: u32,</span><span class="del">-        placement_id: Option&lt;u32&gt;,</span><span class="del">-        info: PlacementInfo,</span><span class="add">+        info: &amp;PlacementInfo,</span><span class="add">+        mut f: impl FnMut(&amp;mut Line) -&gt; bool,</span><span class="ctx">     ) {</span><span class="ctx">         let seqno = self.seqno;</span><span class="del">-        let screen = self.screen_mut();</span><span class="add">+        let screen = self.screen.by_kind_mut(info.screen);</span><span class="ctx">         let range =</span><span class="ctx">             screen.stable_range(&amp;(info.first_row..info.first_row + info.rows as StableRowIndex));</span><span class="ctx">         for idx in range {</span><span class="ctx">             let line = screen.line_mut(idx);</span><span class="add">+            if f(line) {</span><span class="add">+                line.update_last_change_seqno(seqno);</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    fn kitty_remove_placement_from_model(</span><span class="add">+        &amp;mut self,</span><span class="add">+        image_id: u32,</span><span class="add">+        placement_id: Option&lt;u32&gt;,</span><span class="add">+        info: PlacementInfo,</span><span class="add">+    ) {</span><span class="add">+        self.kitty_update_placement_lines(&amp;info, |line| {</span><span class="ctx">             for c in line.cells_mut() {</span><span class="ctx">                 c.attrs_mut()</span><span class="ctx">                     .detach_image_with_placement(image_id, placement_id);</span><span class="ctx">             }</span><span class="del">-            line.update_last_change_seqno(seqno);</span><span class="add">+            true</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="retransmit">
+  <header><span class="n">9</span><h3>A retransmitted image updates its placeholders</h3><span class="chips"><span class="chip a-me" title="96616e761 Retransmitted images refresh their cells">3</span><span class="chip a-me" title="20af8afdf Retransmit only touches placeholder tiles">13</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>Video and animation over placeholders print the grid once and
+     retransmit frames under the same image id. Each cell held the image data that
+     was current when it was printed, so the picture froze on the first frame.</p>
+     <p>On transmit, the placeholder tiles of that id, found through the row
+     ranges, point at the new data, and their lines are marked changed. Regular
+     placements of the same image are left as they were.</p><div class="checks"><h4>Check the intent</h4><ul><li>Kitty frees all of an image's placements when it is retransmitted, virtual ones too, and clients send the placement again. Here the virtual placement stays: with print-time resolution, the cells would otherwise stay blank. For clients that re-send the placement (the common case) the result is the same as kitty's. A client that doesn't sees the new image here and nothing in kitty.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+    /// Placeholder cells hold the image data that was current when they</span><span class="add">+    /// were printed. Retransmitting an image under the same id must update</span><span class="add">+    /// them in place, since the client won&#x27;t reprint unchanged placeholders.</span><span class="add">+    /// Tiles of regular placements on the same rows are left alone.</span><span class="add">+    fn kitty_replace_virtual_image_data(&amp;mut self, image_id: u32, data: &amp;Arc&lt;ImageData&gt;) {</span><span class="add">+        for info in self.kitty_placeholder_extents(image_id) {</span><span class="add">+            self.kitty_update_placement_lines(&amp;info, |line| {</span><span class="add">+                let mut replaced = false;</span><span class="add">+                for c in line.cells_mut() {</span><span class="add">+                    for tile in c.attrs_mut().images_mut().filter(|t| t.fits_to_grid()) {</span><span class="add">+                        replaced |= tile.replace_data_for_image_id(image_id, data);</span><span class="add">+                    }</span><span class="add">+                }</span><span class="add">+                replaced</span><span class="add">+            });</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="gap">⋯</span><span class="ctx">             .context(&quot;storing image data&quot;)?;</span><span class="del">-        self.kitty_img.record_id_to_data(image_id, img);</span><span class="add">+        self.kitty_img.record_id_to_data(image_id, Arc::clone(&amp;img));</span><span class="add">+        self.kitty_replace_virtual_image_data(image_id, &amp;img);</span><span class="add">+        self.kitty_resolve_pending_placeholders();</span><span class="ctx"> </span><span class="gap">⋯</span><span class="add">+    /// Point this cell at new data for its kitty image id, as when the</span><span class="add">+    /// client retransmits an image under an id that is already displayed.</span><span class="add">+    /// Returns false, leaving the cell untouched, if it shows another image.</span><span class="add">+    pub fn replace_data_for_image_id(&amp;mut self, image_id: u32, data: &amp;Arc&lt;ImageData&gt;) -&gt; bool {</span><span class="add">+        if self.image_id != Some(image_id) {</span><span class="add">+            return false;</span><span class="add">+        }</span><span class="add">+        self.data = Arc::clone(data);</span><span class="add">+        true</span><span class="add">+    }</span><span class="add">+</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="delete">
+  <header><span class="n">10</span><h3>Delete and reset reach virtual placements</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-me" title="ae709c1de Placeholder rows tracked into scrollback">4</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>Kitty's delete by id and delete-all also drop virtual placements and
+     detach their tiles, wherever the tracked rows are. Soft reset clears both
+     maps.</p><div class="checks"><h4>Check the intent</h4><ul><li>Deletes by cell or z-index don't touch placeholders. That matches the spec: placeholders are text, and the application removes them like text.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="ctx">             }</span><span class="add">+            if self</span><span class="add">+                .kitty_img</span><span class="add">+                .virtual_placements</span><span class="add">+                .remove(&amp;(image_id, placement_id))</span><span class="add">+                .is_some()</span><span class="add">+            {</span><span class="add">+                self.kitty_remove_virtual_placement_from_model(image_id, placement_id);</span><span class="add">+            }</span><span class="ctx">         } else {</span><span class="ctx">             let mut to_clear = vec![];</span><span class="hunk">impl TerminalState {</span><span class="ctx">                 }</span><span class="ctx">             }</span><span class="add">+</span><span class="add">+            let mut to_clear = vec![];</span><span class="add">+            for (id, p) in self.kitty_img.virtual_placements.keys() {</span><span class="add">+                if *id == image_id {</span><span class="add">+                    to_clear.push(*p);</span><span class="add">+                }</span><span class="add">+            }</span><span class="add">+            for p in to_clear.into_iter() {</span><span class="add">+                self.kitty_img.virtual_placements.remove(&amp;(image_id, p));</span><span class="add">+                self.kitty_remove_virtual_placement_from_model(image_id, p);</span><span class="add">+            }</span><span class="ctx">         }</span><span class="add">+        self.kitty_forget_unused_placeholder_rows(image_id);</span><span class="ctx"> </span><span class="ctx">         log::trace!(</span><span class="hunk">impl TerminalState {</span><span class="ctx">             self.kitty_remove_placement_from_model(image_id, p, info);</span><span class="ctx">         }</span><span class="add">+        for ((image_id, p), _) in std::mem::take(&amp;mut self.kitty_img.virtual_placements).into_iter()</span><span class="add">+        {</span><span class="add">+            self.kitty_remove_virtual_placement_from_model(image_id, p);</span><span class="add">+        }</span><span class="add">+        self.kitty_img.placeholder_rows.clear();</span><span class="ctx">         if delete {</span><span class="gap">⋯</span><span class="add">+    /// Detach a virtual placement from the rows its placeholders were</span><span class="add">+    /// printed on, wherever those rows are now.</span><span class="add">+    fn kitty_remove_virtual_placement_from_model(</span><span class="add">+        &amp;mut self,</span><span class="add">+        image_id: u32,</span><span class="add">+        placement_id: Option&lt;u32&gt;,</span><span class="add">+    ) {</span><span class="add">+        for info in self.kitty_placeholder_extents(image_id) {</span><span class="add">+            self.kitty_remove_placement_from_model(image_id, placement_id, info);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="memory">
+  <header><span class="n">11</span><h3>Image memory budget</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>When kitty image data goes over the 320 MiB budget, unreferenced
+     images are evicted. Images referenced only by a virtual placement now count
+     as referenced, or a placeholder grid could lose its image.</p></div>
+    <div class="codewrap"><pre><code><span class="del">-            let referenced: HashSet&lt;u32&gt; = self.placements.keys().map(|(k, _)| *k).collect();</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="late">
+  <header><span class="n">12</span><h3>Placeholders that arrive before their image</h3><span class="chips"><span class="chip a-caoer" title="6dcb48dce Early placeholders, replaced placements">6</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>Under tmux passthrough, the graphics escape and the placeholder text
+     take different paths, so the text can arrive first. It then stayed text for
+     good (caoer's report on #7924).</p>
+     <p>Each time image data or a placement arrives, placeholders still on the
+     <strong>visible</strong> screen are resolved again, left to right so that runs
+     still continue. The scan only runs when a placeholder actually failed to
+     resolve. That flag is the main change from caoer's patch, which scanned on
+     every transmit, so on every video frame.</p><div class="checks"><h4>Check the intent</h4><ul><li>Visible screen only: a placeholder that scrolls off before its image arrives stays text.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+    /// Placeholder text and the graphics commands it refers to can arrive</span><span class="add">+    /// in either order, as tmux passthrough delivers them on independent</span><span class="add">+    /// paths. Kitty resolves placeholders at render time, so the order</span><span class="add">+    /// doesn&#x27;t matter there; approximate that by resolving the ones still</span><span class="add">+    /// on the visible screen once what they were waiting for arrives.</span><span class="add">+    fn kitty_resolve_pending_placeholders(&amp;mut self) {</span><span class="add">+        // Any that still can&#x27;t be resolved will set this again</span><span class="add">+        if !std::mem::take(&amp;mut self.kitty_img.unresolved_placeholders) {</span><span class="add">+            return;</span><span class="add">+        }</span><span class="add">+        let seqno = self.seqno;</span><span class="add">+        let rows = self.screen().physical_rows as VisibleRowIndex;</span><span class="add">+        let cols = self.screen().physical_cols;</span><span class="add">+        // Left to right, as a placeholder with omitted diacritics</span><span class="add">+        // continues from the cell to its left</span><span class="add">+        for y in 0..rows {</span><span class="add">+            for x in 0..cols {</span><span class="add">+                let pending = match self.screen_mut().get_cell(x, y) {</span><span class="add">+                    Some(cell) if cell.str().starts_with(KITTY_UNICODE_PLACEHOLDER) =&gt; {</span><span class="add">+                        Some((cell.str().to_string(), cell.attrs().clone()))</span><span class="add">+                    }</span><span class="add">+                    _ =&gt; None,</span><span class="add">+                };</span><span class="add">+                if let Some((g, pen)) = pending {</span><span class="add">+                    self.kitty_print_unicode_placeholder(x, y, &amp;g, &amp;pen, seqno);</span><span class="add">+                }</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+    }</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="rebind">
+  <header><span class="n">13</span><h3>A replaced placement recuts its tiles</h3><span class="chips"><span class="chip a-caoer" title="6dcb48dce Early placeholders, replaced placements">6</span><span class="chip a-me" title="23bf74247 Tiles outside the grid are kept">12</span></span></header>
+  <p class="file">term/src/terminalstate/kitty.rs</p>
+  <div class="cols">
+    <div class="prose"><p>snacks.image redraws at a new size by putting the same placement
+     again with a new grid and leaving the placeholders alone. The tiles were cut
+     from the old grid, so the image showed shifted.</p>
+     <p>Each tile that resolves to the replaced placement is recut: its position
+     is read from the old grid and placed in the new one. Positions outside the
+     new grid are kept hidden, so growing back shows them again. Regular
+     placements of the same image are left alone, and the walk reaches scrollback.
+     Unlike caoer's patch, it uses the shared lookup, so snacks-style placeholders
+     without a placement id are included.</p><div class="kit"><h4>Matches kitty</h4><ul><li>Shrink then grow with a placement id: same result as kitty (screenshots below).</li></ul></div><div class="checks"><h4>Check the intent</h4><ul><li>The placement map is cloned once per replace, to ask the lookup inside the line walk. It's small and only cloned when a grid changes.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+    /// A client may replace a virtual placement while its placeholders are</span><span class="add">+    /// displayed, for example to redraw it at a new size, and won&#x27;t reprint</span><span class="add">+    /// them if they are unchanged text to it. Recut their tiles from the</span><span class="add">+    /// new grid.</span><span class="add">+    fn kitty_rebind_placeholder_tiles(</span><span class="add">+        &amp;mut self,</span><span class="add">+        image_id: u32,</span><span class="add">+        placement_id: Option&lt;u32&gt;,</span><span class="add">+        old: KittyVirtualPlacement,</span><span class="add">+        new: KittyVirtualPlacement,</span><span class="add">+    ) {</span><span class="add">+        let virtual_placements = self.kitty_img.virtual_placements.clone();</span><span class="add">+        let regular_placements: Vec&lt;Option&lt;u32&gt;&gt; = self</span><span class="add">+            .kitty_img</span><span class="add">+            .placements</span><span class="add">+            .keys()</span><span class="add">+            .filter(|(id, _)| *id == image_id)</span><span class="add">+            .map(|(_, p)| *p)</span><span class="add">+            .collect();</span><span class="add">+        let is_replaced_tile = |tile: &amp;ImageCell| {</span><span class="add">+            tile.image_id() == Some(image_id)</span><span class="add">+                &amp;&amp; !regular_placements.contains(&amp;tile.placement_id())</span><span class="add">+                &amp;&amp; resolve_virtual_placement(&amp;virtual_placements, image_id, tile.placement_id())</span><span class="add">+                    .map(|(p, _)| p)</span><span class="add">+                    == Some(placement_id)</span><span class="add">+        };</span><span class="add">+</span><span class="add">+        for info in self.kitty_placeholder_extents(image_id) {</span><span class="add">+            self.kitty_update_placement_lines(&amp;info, |line| {</span><span class="add">+                let mut changed = false;</span><span class="add">+                for c in line.cells_mut() {</span><span class="add">+                    for tile in c.attrs_mut().images_mut().filter(|t| is_replaced_tile(t)) {</span><span class="add">+                        let (row, col) = old.tile_position(tile);</span><span class="add">+                        let (top_left, bottom_right) = new.tile(row, col);</span><span class="add">+                        tile.set_tile(top_left, bottom_right, new.z_index);</span><span class="add">+                        changed = true;</span><span class="add">+                    }</span><span class="add">+                }</span><span class="add">+                changed</span><span class="add">+            });</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="gap">⋯</span><span class="add">+    /// Show a different slice of the image, at a different z-index.</span><span class="add">+    pub fn set_tile(</span><span class="add">+        &amp;mut self,</span><span class="add">+        top_left: TextureCoordinate,</span><span class="add">+        bottom_right: TextureCoordinate,</span><span class="add">+        z_index: i32,</span><span class="add">+    ) {</span><span class="add">+        self.top_left = top_left;</span><span class="add">+        self.bottom_right = bottom_right;</span><span class="add">+        self.z_index = z_index;</span><span class="add">+    }</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="resize">
+  <header><span class="n">14</span><h3>Image rows survive a resize</h3><span class="chips"><span class="chip a-me" title="c53ff45c1 Image rows survive a resize">8</span></span></header>
+  <p class="file">wezterm-surface/src/line/line.rs</p>
+  <div class="cols">
+    <div class="prose"><p>On resize, wezterm drops whitespace lines between the cursor and the
+     bottom of the screen. <code>Line::is_whitespace</code> only looked at the text,
+     and a row of image tiles is spaces with images attached. A TUI that moves the
+     cursor above its images (most do) lost them, grey background included, on
+     the next resize. That's how it turned up in testing.</p>
+     <p>Cells that display an image now count as content. That pruning is the
+     only caller of <code>is_whitespace</code>.</p><div class="checks"><h4>Check the intent</h4><ul><li>This also affects regular kitty, iTerm2 and sixel images whenever the cursor sits above them.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="hunk">impl Line {</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    /// Return true if the line consists solely of whitespace cells</span><span class="add">+    /// Return true if the line consists solely of whitespace cells.</span><span class="add">+    /// A cell that displays an image is not whitespace, even though its</span><span class="add">+    /// text is a space.</span><span class="ctx">     pub fn is_whitespace(&amp;self) -&gt; bool {</span><span class="del">-        self.visible_cells().all(|c| c.str() == &quot; &quot;)</span><span class="add">+        self.visible_cells().all(|c| {</span><span class="add">+            if c.str() != &quot; &quot; {</span><span class="add">+                return false;</span><span class="add">+            }</span><span class="add">+            #[cfg(feature = &quot;use_image&quot;)]</span><span class="add">+            if c.attrs().images().is_some() {</span><span class="add">+                return false;</span><span class="add">+            }</span><span class="add">+            true</span><span class="add">+        })</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx"> </span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="fit">
+  <header><span class="n">15</span><h3>The image keeps its aspect ratio</h3><span class="chips"><span class="chip a-me" title="81ea375e6 Aspect-preserving fit at render time">7</span><span class="chip a-me" title="23bf74247 Tiles outside the grid are kept">12</span></span></header>
+  <p class="file">wezterm-cell/src/image.rs · wezterm-gui render · codec</p>
+  <div class="cols">
+    <div class="prose"><p>The spec says the image is fit to the c×r rectangle with its aspect
+     ratio preserved. Each cell used to get an even slice, which stretched the
+     image (reported on #7924 with a Ghostty comparison).</p>
+     <p>The renderer knows the real cell and image pixel sizes. It scales the
+     image to fit the grid, centres it, and each cell draws only the part of the
+     image that covers it, into only that part of the cell. Cells the image
+     doesn't reach draw nothing. Font zoom and retransmits with another shape
+     just work, as in kitty. Grid positions are recovered by rounding, so
+     neighbouring cells meet without seams.</p>
+     <p><code>ImageCell</code> gains a field, so the mux protocol version goes 46 → 47.</p><div class="kit"><h4>Matches kitty</h4><ul><li>Fit and centring as in kitty's <code>grman_put_cell_image</code>, checked side by side (screenshot below).</li></ul></div><div class="checks"><h4>Check the intent</h4><ul><li>Codec bump: a mux client and server on different builds refuse each other.</li></ul></div></div>
+    <div class="codewrap"><pre><code><span class="add">+    /// The texture coordinates are this cell&#x27;s position within a grid of</span><span class="add">+    /// cells that the image is to be fit into at render time, preserving</span><span class="add">+    /// its aspect ratio and centered, rather than a slice of the image.</span><span class="add">+    fit_to_grid: bool,</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// What a cell draws of an image that is fit into a grid of cells.</span><span class="add">+#[derive(Debug, Clone, Copy, PartialEq)]</span><span class="add">+pub struct GridFittedTile {</span><span class="add">+    pub top_left: TextureCoordinate,</span><span class="add">+    pub bottom_right: TextureCoordinate,</span><span class="add">+    /// The area of the cell to draw into, in pixels from its top left</span><span class="add">+    pub left: f32,</span><span class="add">+    pub top: f32,</span><span class="add">+    pub right: f32,</span><span class="add">+    pub bottom: f32,</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// The part of a cell along one axis that the fitted image covers, as</span><span class="add">+/// (texture start, texture end, pixels start, pixels end). Rounding recovers</span><span class="add">+/// exact grid positions, so that neighboring cells meet without seams.</span><span class="add">+fn fit_axis(</span><span class="add">+    (start, end): (f32, f32),</span><span class="add">+    fitted_image: f32,</span><span class="add">+    cell: f32,</span><span class="add">+) -&gt; Option&lt;(f32, f32, f32, f32)&gt; {</span><span class="add">+    let cells = (1.0 / (end - start) + 0.5) as u32 as f32;</span><span class="add">+    let cell_start = (start * cells + 0.5) as u32 as f32 * cell;</span><span class="add">+    let image_start = (cells * cell - fitted_image) / 2.0;</span><span class="add">+</span><span class="add">+    let visible_start = cell_start.max(image_start);</span><span class="add">+    let visible_end = (cell_start + cell).min(image_start + fitted_image);</span><span class="add">+    if visible_end &lt;= visible_start {</span><span class="add">+        return None;</span><span class="add">+    }</span><span class="add">+    Some((</span><span class="add">+        (visible_start - image_start) / fitted_image,</span><span class="add">+        (visible_end - image_start) / fitted_image,</span><span class="add">+        visible_start - cell_start,</span><span class="add">+        visible_end - cell_start,</span><span class="add">+    ))</span><span class="add">+}</span><span class="add">+</span><span class="add">+fn fit_tile_to_grid(</span><span class="add">+    top_left: TextureCoordinate,</span><span class="add">+    bottom_right: TextureCoordinate,</span><span class="add">+    (image_width, image_height): (f32, f32),</span><span class="add">+    (cell_width, cell_height): (f32, f32),</span><span class="add">+) -&gt; Option&lt;GridFittedTile&gt; {</span><span class="add">+    let (x0, y0) = (top_left.x.into_inner(), top_left.y.into_inner());</span><span class="add">+    let (x1, y1) = (bottom_right.x.into_inner(), bottom_right.y.into_inner());</span><span class="add">+    if image_width &lt;= 0. || image_height &lt;= 0. || x1 &lt;= x0 || y1 &lt;= y0 {</span><span class="add">+        return None;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    let grid_width = (1.0 / (x1 - x0) + 0.5) as u32 as f32 * cell_width;</span><span class="add">+    let grid_height = (1.0 / (y1 - y0) + 0.5) as u32 as f32 * cell_height;</span><span class="add">+    let scale = (grid_width / image_width).min(grid_height / image_height);</span><span class="add">+</span><span class="add">+    let (tex_left, tex_right, left, right) = fit_axis((x0, x1), image_width * scale, cell_width)?;</span><span class="add">+    let (tex_top, tex_bottom, top, bottom) = fit_axis((y0, y1), image_height * scale, cell_height)?;</span><span class="add">+    Some(GridFittedTile {</span><span class="add">+        top_left: TextureCoordinate::new_f32(tex_left, tex_top),</span><span class="add">+        bottom_right: TextureCoordinate::new_f32(tex_right, tex_bottom),</span><span class="add">+        left,</span><span class="add">+        top,</span><span class="add">+        right,</span><span class="add">+        bottom,</span><span class="add">+    })</span><span class="ctx"> }</span><span class="gap">⋯</span><span class="add">+    /// Treat the texture coordinates as this cell&#x27;s position within a grid</span><span class="add">+    /// of cells that the image is fit into at render time.</span><span class="add">+    pub fn fit_to_grid(mut self) -&gt; Self {</span><span class="add">+        self.fit_to_grid = true;</span><span class="add">+        self</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    pub fn fits_to_grid(&amp;self) -&gt; bool {</span><span class="add">+        self.fit_to_grid</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// For a tile that fits to a grid: what this cell draws of an image of</span><span class="add">+    /// the given pixel size, or None if the image doesn&#x27;t reach this cell.</span><span class="add">+    pub fn grid_fitted_tile(</span><span class="add">+        &amp;self,</span><span class="add">+        image_size: (f32, f32),</span><span class="add">+        cell_size: (f32, f32),</span><span class="add">+    ) -&gt; Option&lt;GridFittedTile&gt; {</span><span class="add">+        fit_tile_to_grid(self.top_left, self.bottom_right, image_size, cell_size)</span><span class="add">+    }</span><span class="gap">⋯</span><span class="hunk">impl crate::TermWindow {</span><span class="ctx">         let height = sprite.coords.size.height;</span><span class="ctx"> </span><span class="del">-        let top_left = image.top_left();</span><span class="del">-        let bottom_right = image.bottom_right();</span><span class="add">+        let cell_width = params.render_metrics.cell_size.width as f32;</span><span class="add">+        let cell_height = params.render_metrics.cell_size.height as f32;</span><span class="add">+</span><span class="add">+        let (top_left, bottom_right, left, top, right, bottom) = if image.fits_to_grid() {</span><span class="add">+            match image.grid_fitted_tile((width as f32, height as f32), (cell_width, cell_height)) {</span><span class="add">+                Some(tile) =&gt; (</span><span class="add">+                    tile.top_left,</span><span class="add">+                    tile.bottom_right,</span><span class="add">+                    tile.left,</span><span class="add">+                    tile.top,</span><span class="add">+                    tile.right,</span><span class="add">+                    tile.bottom,</span><span class="add">+                ),</span><span class="add">+                // The fitted image doesn&#x27;t reach this cell</span><span class="add">+                None =&gt; return Ok(()),</span><span class="add">+            }</span><span class="add">+        } else {</span><span class="add">+            let (padding_left, padding_top, padding_right, padding_bottom) = image.padding();</span><span class="add">+            (</span><span class="add">+                image.top_left(),</span><span class="add">+                image.bottom_right(),</span><span class="add">+                padding_left as f32,</span><span class="add">+                padding_top as f32,</span><span class="add">+                cell_width + padding_left as f32 - padding_right as f32,</span><span class="add">+                cell_height + padding_top as f32 - padding_bottom as f32,</span><span class="add">+            )</span><span class="add">+        };</span><span class="ctx"> </span><span class="ctx">         // We *could* call sprite.texture.to_texture_coords() here,</span><span class="hunk">impl crate::TermWindow {</span><span class="ctx"> </span><span class="ctx">         let mut quad = layers.allocate(layer_num)?;</span><span class="del">-        let cell_width = params.render_metrics.cell_size.width as f32;</span><span class="del">-        let cell_height = params.render_metrics.cell_size.height as f32;</span><span class="ctx">         let pos_y = (self.dimensions.pixel_height as f32 / -2.) + params.top_pixel_y;</span><span class="ctx"> </span><span class="hunk">impl crate::TermWindow {</span><span class="ctx">             + (cell_idx as f32 * cell_width);</span><span class="ctx"> </span><span class="del">-        let (padding_left, padding_top, padding_right, padding_bottom) = image.padding();</span><span class="del">-</span><span class="del">-        quad.set_position(</span><span class="del">-            pos_x + padding_left as f32,</span><span class="del">-            pos_y + padding_top as f32,</span><span class="del">-            pos_x + cell_width + padding_left as f32 - padding_right as f32,</span><span class="del">-            pos_y + cell_height + padding_top as f32 - padding_bottom as f32,</span><span class="del">-        );</span><span class="add">+        quad.set_position(pos_x + left, pos_y + top, pos_x + right, pos_y + bottom);</span><span class="ctx">         quad.set_hsv(hsv);</span><span class="ctx">         quad.set_fg_color(glyph_color);</span><span class="gap">⋯</span><span class="hunk">macro_rules! pdu {</span><span class="ctx"> /// This must be bumped when backwards incompatible changes</span><span class="ctx"> /// are made to the types and protocol.</span><span class="del">-pub const CODEC_VERSION: usize = 46;</span><span class="add">+pub const CODEC_VERSION: usize = 47;</span><span class="ctx"> </span><span class="ctx"> // Defines the Pdu enum.</span></code></pre></div>
+  </div>
+</section>
+<section class="spot" id="changelog">
+  <header><span class="n">16</span><h3>Changelog</h3><span class="chips"><span class="chip a-jeff" title="2a0f0876d Unicode placeholders, the feature (#7924)">1</span><span class="chip a-me" title="b9547a420 Changelog entries">14</span></span></header>
+  <p class="file">docs/changelog.md</p>
+  <div class="cols">
+    <div class="prose"><p>Jeff's "New" entry, plus two "Fixed" entries for the changes regular
+     images benefit from: the inactive-screen walk and image rows surviving a
+     resize.</p></div>
+    <div class="codewrap"><pre><code><span class="hunk">As features stabilize some brief notes about them will accumulate here.</span><span class="ctx">   independently of [line_height](config/lua/config/line_height.md) which is for terminal cells only.</span><span class="ctx">   Thanks to @rafaelsteil! #8096</span><span class="add">+* Kitty graphics protocol: support for [Unicode</span><span class="add">+  placeholders](https://sw.kovidgoyal.net/kitty/graphics-protocol/#unicode-placeholders):</span><span class="add">+  virtual placements (`U=1`) and `U+10EEEE` placeholder cells. Programs that</span><span class="add">+  position images through the text grid (eg: `textual-image`, `ratatui-image`)</span><span class="add">+  now display them in the right place instead of at the cursor position, and</span><span class="add">+  the placeholder character is no longer passed through to font rendering.</span><span class="ctx"> * [wezterm.serde](config/lua/wezterm.serde/index.md) module for serialization</span><span class="ctx">   and deserialization of JSON, TOML and YAML. Thanks to @expnn! #4969</span><span class="hunk">As features stabilize some brief notes about them will accumulate here.</span><span class="ctx"> </span><span class="ctx"> #### Fixed</span><span class="add">+* Kitty graphics protocol: deleting or replacing an image while a full screen</span><span class="add">+  application held the alternate screen updated the wrong screen, leaving the</span><span class="add">+  stale image on the other one.</span><span class="add">+* Rows of images could disappear when the window was resized while the cursor</span><span class="add">+  was above them, because they were treated as blank lines.</span><span class="ctx"> * Multiplexer: the mouse wheel was not mapped to cursor up/down keys in the</span><span class="ctx">   alternate screen for panes in a `wezterm connect` domain, because the client</span></code></pre></div>
+  </div>
+</section>
+
+<section id="kitty" style="padding-top:32px">
+  <h2>Checked against kitty</h2>
+  <p>Each behaviour was read in kitty's source (at <code>4e32b6e</code>) and, where it shows on screen, run in kitty 0.32.2 next to this branch.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Behaviour</th><th>Kitty</th><th>This branch</th></tr></thead>
+    <tbody>
+      <tr><td>Fit into the c×r grid</td><td>Aspect kept, centred (<a href="https://github.com/kovidgoyal/kitty/blob/4e32b6e1ce8bf65b53d2c83e397fa9d0181fc27c/kitty/graphics.c#L1239-L1340">graphics.c</a>)</td><td><span class="tag t-fix">same</span></td></tr>
+      <tr><td>Only <code>c</code> or <code>r</code> given</td><td>Other side from the natural size</td><td><span class="tag t-fix">same</span></td></tr>
+      <tr><td>Diacritics: unknown, extra, omitted</td><td>Unknown = omitted, extra ignored, run rule infers row, column, id high byte (<a href="https://github.com/kovidgoyal/kitty/blob/4e32b6e1ce8bf65b53d2c83e397fa9d0181fc27c/kitty/screen.c#L6979-L7060">screen.c</a>)</td><td><span class="tag t-fix">same</span></td></tr>
+      <tr><td>Placeholder with a placement id</td><td>Exactly that placement, else nothing</td><td><span class="tag t-fix">same</span></td></tr>
+      <tr><td>Placeholder without a placement id</td><td>First virtual placement found (hash order)</td><td><span class="tag t-part">any, deterministic</span> id-less first, then lowest id</td></tr>
+      <tr><td><code>U</code> value</td><td>Unsigned number, non-zero = set</td><td><span class="tag t-fix">same</span></td></tr>
+      <tr><td>Placement replaced, grid shrinks then grows</td><td>Cut-off part shows again (resolved when rendering)</td><td><span class="tag t-fix">same</span> hidden tiles keep their position</td></tr>
+      <tr><td>Put without a placement id, again</td><td>Adds a second placement (<a href="https://github.com/kovidgoyal/kitty/blob/4e32b6e1ce8bf65b53d2c83e397fa9d0181fc27c/kitty/graphics.c#L1488-L1511">graphics.c</a>)</td><td><span class="tag t-part">differs</span> replaces the id-less one</td></tr>
+      <tr><td>Image retransmitted under its id</td><td>Frees all its placements; clients put again (<a href="https://github.com/kovidgoyal/kitty/blob/4e32b6e1ce8bf65b53d2c83e397fa9d0181fc27c/kitty/graphics.c#L958-L990">graphics.c</a>)</td><td><span class="tag t-part">differs</span> virtual placement kept, tiles updated; same result when the client puts again</td></tr>
+      <tr><td>Placeholder that can't be resolved</td><td>Drawn blank (<a href="https://github.com/kovidgoyal/kitty/blob/4e32b6e1ce8bf65b53d2c83e397fa9d0181fc27c/kitty/fonts.c#L976">fonts.c</a>)</td><td><span class="tag t-lim">differs</span> shown as text, font fallback box</td></tr>
+    </tbody>
+  </table></div>
+  <div class="shot"><img src="img/aspect.png" alt="A square image in a wide grid and a wide image in a tall grid, kitty on the left, this branch on the right, both centred with aspect ratio kept"></div>
+  <p class="cap">Aspect fit. Left kitty, right this branch: a square image in a 30×8 grid, a wide image in a 10×14 grid.</p>
+  <div class="shot"><img src="img/sequence.png" alt="Five steps in kitty (top) and this branch (bottom): image shown, retransmitted without a new put, put again, shrunk, grown back"></div>
+  <p class="cap">Placement id 1, top kitty, bottom this branch: shown, retransmit without a new put (kitty blank, this branch the new image), put again, shrink to c=10, grow back to c=20.</p>
+  <div class="shot"><img src="img/tmux.png" alt="kitten icat inside tmux: the image in this branch, placeholder characters in stock wezterm"></div>
+  <p class="cap"><code>kitten icat</code> inside tmux 3.4 with <code>allow-passthrough on</code> and RGB: this branch left, stock wezterm right.</p>
+</section>
+
+<section id="related" style="padding-top:32px">
+  <h2>Related issues and PRs</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>Relation</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>#7807 Kitty Unicode rendering weird behaviour</td><td><span class="tag t-fix">fixed</span></td><td>The issue #7924 closes</td></tr>
+      <tr><td>#986 Kitty image protocol tracking issue</td><td><span class="tag t-fix">ticks a box</span></td><td>"Placeholder support, which might enable support in tmux"</td></tr>
+      <tr><td>#4531 Kitty image protocol in tmux</td><td><span class="tag t-fix">fixed</span></td><td>icat uses placeholders inside tmux; needs <code>allow-passthrough</code> and RGB</td></tr>
+      <tr><td>#8285 Redraws after frame edits (PR)</td><td><span class="tag t-part">overlaps</span></td><td>Also adds an image-data replace helper and walks both screens. Whichever lands first, the other rebases</td></tr>
+      <tr><td>#5402 Aspect ratio with only <code>c</code> (regular images)</td><td><span class="tag t-rel">related</span></td><td>Not fixed: the fit here is for placeholders only</td></tr>
+      <tr><td>#2422 / #4995 Stale rows after a resize rewraps</td><td><span class="tag t-lim">limit</span></td><td>Placeholder row ranges are stable rows too and go stale the same way</td></tr>
+      <tr><td>#8035, #8077, #7558 (PRs on regular placements)</td><td><span class="tag t-rel">related</span></td><td>Different features; may conflict in <code>kitty.rs</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="notes" style="padding-top:32px">
+  <h2>Reviewer notes</h2>
+  <div class="notes">
+    <div>
+      <h4>Known limits</h4>
+      <ul>
+        <li>Unresolved placeholders are drawn as text, so fallback boxes and a "Font problem" notification, where kitty draws them blank. Mostly seen with a misconfigured tmux or after a tmux redraw. The fix belongs in the GUI's shaping: follow-up.</li>
+        <li>Resolution is at print time. Late placeholders are only retried on the visible screen.</li>
+        <li>Row ranges go stale when a resize rewraps lines above them (#2422).</li>
+        <li>The mux codec version is bumped (46 → 47).</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Deliberate differences from kitty</h4>
+      <ul>
+        <li>A put without a placement id replaces the earlier id-less placement instead of adding one.</li>
+        <li>A retransmit keeps virtual placements and updates their tiles, because print-time cells can't be re-resolved once blanked.</li>
+        <li>Among several placements, an id-less placeholder picks deterministically.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>How it was tested</h4>
+      <ul>
+        <li>Every fix has regression tests; those added from fix 4 on were checked to fail without their commit.</li>
+        <li>Behaviour compared with kitty 0.32.2 and its source, screenshots above.</li>
+        <li>Daily use with Claude Code tools drawing images and video through placeholders: the first five commits on Linux and macOS since October, the rest on Linux.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot" style="margin-top:24px">Code excerpts are the branch diff against upstream main; tests are left out except where they sit in the same file.</p>
+</section>
+</div></div>
+
+<script>
+{
+const S=[{k:'parse',n:'Escape parser',d:'U key',c:[1,11],a:'parser'},{k:'place',n:'Placement',d:'virtual grid stored',c:[1,6],a:'placement'},{k:'print',n:'Print',d:'placeholder → tile',c:[1,2,6,7,9,10,12],a:'hook'},{k:'cells',n:'Cells',d:'rows, screens, updates',c:[1,3,4,5,6,8,12,13],a:'rows'},{k:'render',n:'Renderer',d:'fit into grid',c:[1,7,12,14],a:'fit'}];
+const who={1:'a-jeff',2:'a-crem',3:'a-me',4:'a-me',5:'a-me',6:'a-caoer',7:'a-me',8:'a-me',9:'a-me',10:'a-me',11:'a-me',12:'a-me',13:'a-me',14:'a-me'};
+const pal={'a-jeff':'var(--blue)','a-crem':'var(--amber)','a-caoer':'var(--green)','a-me':'var(--red)'};
+const col=new Proxy({},{get:(_,c)=>pal[who[c]]});
+const tx=new Proxy({},{get:(_,c)=>who[c]==='a-crem'?'#111':undefined});
+const s=document.getElementById('msvg');
+const box=document.getElementById('metro');
+let vertical=null;
+const chipsAt=(cs,x,y,step)=>cs.map((c,i)=>`<g><circle cx="${x+i*step}" cy="${y}" r="11" fill="${col[c]}"/><text x="${x+i*step}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="800" style="fill:${tx[c]||'#fff'}">${c}</text></g>`).join('');
+const chipsWrap=(cs,x,y,room)=>{
+  const per=Math.max(1,Math.floor(room/26)),rows=Math.ceil(cs.length/per);
+  let h='';
+  for(let r=0;r<rows;r++){
+    const row=cs.slice(r*per,(r+1)*per);
+    h+=chipsAt(row,x-(row.length-1)*13,y-(rows-1-r)*25,26);
+  }
+  return h;
+};
+const draw=()=>{
+  const W=s.clientWidth;
+  const v=W<560;
+  if(v!==vertical){vertical=v;box.style.height=v?(S.length*92+20)+'px':'200px';}
+  const H=s.clientHeight;
+  let h='';
+  if(!v){
+    const m=70,y=H*0.6,gap=(W-2*m)/(S.length-1);
+    h+=`<line x1="${m-40}" y1="${y}" x2="${W-m+40}" y2="${y}" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>`;
+    S.forEach((st,i)=>{
+      const x=m+i*gap;
+      h+=`<a href="#${st.a}" tabindex="0"><circle class="st" cx="${x}" cy="${y}" r="15" fill="var(--bg)" stroke="var(--line)" stroke-width="6"/>`;
+      h+=`<text x="${x}" y="${y+44}" text-anchor="middle" font-size="16" font-weight="800">${st.n}</text>`;
+      h+=`<text class="d" x="${x}" y="${y+64}" text-anchor="middle" font-size="13">${st.d}</text></a>`;
+      h+=chipsWrap(st.c,x,y-42,gap-12);
+    });
+  }else{
+    const x=34,top=36,gap=92;
+    h+=`<line x1="${x}" y1="${top-20}" x2="${x}" y2="${top+(S.length-1)*gap+20}" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>`;
+    S.forEach((st,i)=>{
+      const y=top+i*gap;
+      h+=`<a href="#${st.a}" tabindex="0"><circle class="st" cx="${x}" cy="${y}" r="14" fill="var(--bg)" stroke="var(--line)" stroke-width="6"/>`;
+      h+=`<text x="${x+30}" y="${y+5}" font-size="16" font-weight="800">${st.n}</text>`;
+      h+=`<text class="d" x="${x+30}" y="${y+24}" font-size="13">${st.d}</text></a>`;
+      h+=chipsAt(st.c,x+41,y+46,25);
+    });
+  }
+  s.innerHTML=h;
+};
+const ro=new ResizeObserver(draw);
+ro.observe(s);
+}
+</script>
+</body>
+</html>
